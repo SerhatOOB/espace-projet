@@ -1908,6 +1908,127 @@ body.palette-ouverte{overflow:hidden}
 .chiffre-resultat:empty{display:none}
 .chiffrage-bloc .bouton-clair{align-self:flex-start;margin-top:8px}
 .sc-arguments .points{margin-top:2px}
+
+/* ---------- Lot 4 : l'élan du jour, le mouvement qui suit les gestes, la couleur qui dit l'état ---------- */
+/* Une couleur, un sens, partout : rose pour l'appel, bleu pour l'argumenté et le planifié, vert pour le gagné, orange pour la vente. */
+:root{--c-appels:var(--rose);--c-decroches:var(--encre);--c-argumentes:var(--bleu);--c-rdv:var(--vert);--c-vente:var(--orange);--sortie:cubic-bezier(.4,0,1,1)}
+.elan-n,.elan-pied strong,.bm-valeur strong,.tuile-valeur strong,.chiffre strong{font-variant-numeric:tabular-nums}
+
+/* Mon élan : quatre lignes, un chiffre et sa jauge. Le trait noir sur la jauge, c'est l'habitude. */
+.elan{gap:12px}
+.elan > .titre{align-items:center}
+.elan-serie{font-size:13px;line-height:1.35;color:var(--attenue);text-wrap:balance}
+.elan-serie svg{display:inline-block;vertical-align:-2.5px;margin-right:6px;color:var(--rose-texte)}
+.elan-serie strong{color:var(--encre)}
+.elan-serie.en-jeu svg{color:var(--discret)}
+.elan-lignes{border-top:1.5px solid var(--encre)}
+.elan-ligne{display:grid;grid-template-columns:72px minmax(0,1fr);align-items:center;gap:4px 14px;padding:13px 0 12px;border-bottom:1px solid var(--filet)}
+.elan-n{font-family:var(--titre);font-weight:600;font-size:44px;line-height:.9;letter-spacing:.01em}
+.elan-corps{display:flex;flex-direction:column;gap:6px;min-width:0}
+.elan-lib{font-size:13.5px;font-weight:700;line-height:1.2}
+.elan-sous{font-size:12.5px;line-height:1.35;color:var(--discret)}
+.elan-barre{position:relative;display:block;height:8px;background:var(--piste)}
+.elan-barre i{display:block;width:100%;height:100%;background:var(--c,var(--encre));transform:scaleX(var(--part,0));transform-origin:left center}
+.elan-barre b{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--encre)}
+.l-appels{--c:var(--c-appels)}
+.l-decroches{--c:var(--c-decroches)}
+.l-argumentes{--c:var(--c-argumentes)}
+.l-r1p{--c:var(--c-rdv)}
+.l-decroches .elan-barre b{background:var(--rose-texte)}
+.elan-ligne.atteint .elan-sous{font-weight:700;color:var(--vert-texte)}
+.elan-pips{display:flex;gap:5px}
+.elan-pips i{width:16px;height:16px;border:1.5px solid var(--filet-2)}
+.elan-pips i.plein{border-color:var(--c-rdv);background:var(--c-rdv)}
+.elan-pied{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 24px;padding:10px 0;border-bottom:1px solid var(--filet);font-size:13.5px;color:var(--attenue)}
+.elan-pied strong{margin-right:3px;font-family:var(--titre);font-weight:600;font-size:22px;line-height:1;color:var(--encre)}
+.elan-paliers{display:flex;flex-direction:column;gap:9px;padding-top:12px}
+.elan-prochain{font-size:13.5px;color:var(--attenue)}
+.elan-prochain strong{color:var(--encre)}
+.medailles{display:flex;flex-wrap:wrap;gap:6px}
+.medaille{display:inline-flex;align-items:center;gap:5px;padding:5px 10px 5px 8px;font-size:12.5px;font-weight:700;line-height:1.2;background:var(--pierre);color:var(--encre)}
+.medaille svg{flex:none}
+.medaille.m-appels{background:var(--rose-teinte)}
+.medaille.m-argumentes{background:var(--bleu-teinte)}
+.medaille.m-r1p,.medaille.m-ventes{background:var(--vert-teinte)}
+.medaille.m-record{background:var(--encre);color:var(--fond)}
+
+/* La médaille qui passe : en haut, à droite, le temps de la lire */
+.medailles-vol{position:fixed;top:calc(var(--haut-barre,64px) + 14px);right:max(16px,calc((100vw - 1124px) / 2));z-index:66;display:flex;flex-direction:column;align-items:flex-end;gap:10px;pointer-events:none}
+.medaille-vol{display:flex;align-items:center;gap:12px;padding:10px 18px 10px 10px;background:var(--papier);border:1.5px solid var(--encre);box-shadow:4px 4px 0 var(--rose),8px 8px 0 var(--bleu)}
+.mv-signe{flex:none;display:grid;place-items:center;width:36px;height:36px;background:var(--vert);color:var(--suie)}
+.mv-texte{display:flex;flex-direction:column;gap:2px;font-size:12.5px;line-height:1.25;color:var(--attenue)}
+.mv-texte strong{font-family:var(--titre);font-weight:600;font-size:21px;line-height:1.02;letter-spacing:.02em;text-transform:uppercase;color:var(--encre)}
+
+/* Les jauges à clé glissent d'une valeur à l'autre : la largeur ne bouge plus, la part se lit dans --part */
+.vjauge.animee i{width:100%;transform:scaleX(var(--part,0))}
+.page.entree .vjauge.animee i{animation:none}
+
+/* Le repère de rythme sur la marge du mois : un trait fin, qui ne se confond pas avec un seuil */
+.vjauge.rythme b{top:-5px;bottom:-5px;width:0;margin-left:0;background:none;border-left:2px dotted var(--encre)}
+
+/* L'efficacité du mois reprend les couleurs de Mon élan et du mur : une étape, une couleur */
+.ent-ligne:nth-child(1) .ent-barre i{background:var(--c-appels)}
+.ent-ligne:nth-child(2) .ent-barre i{background:var(--c-decroches)}
+.ent-ligne:nth-child(3) .ent-barre i{background:var(--c-argumentes)}
+.ent-ligne:nth-child(4) .ent-barre i{background:var(--c-rdv)}
+
+/* Le message du bas : un trait dit le temps qu'il reste */
+.annonce{position:relative}
+.annonce-temps{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--rose);transform-origin:left center}
+@keyframes annonce-temps{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+
+/* L'issue de l'appel : un filet de couleur sous chaque choix, vert pour la vente, bleu pour le rendez-vous, rose pour le rappel */
+.issue-btn{box-shadow:inset 0 -3px 0 var(--issue,transparent)}
+.issue-btn[data-cle="issue-vente-signee"]{--issue:var(--vert)}
+.issue-btn[data-cle="issue-r2-prevu"],.issue-btn[data-cle="issue-r1p-pris"]{--issue:var(--bleu)}
+.issue-btn[data-cle="issue-rappel-prevu"]{--issue:var(--rose)}
+.issue-btn[data-cle="issue-pas-interesse"],.issue-btn[data-cle="issue-barrage"],.issue-btn[data-cle="issue-perdu"]{--issue:var(--filet-2)}
+.issue-btn.actif{box-shadow:inset 0 -3px 0 var(--issue,transparent),3px 3px 0 var(--issue,var(--rose))}
+
+/* Le conducteur : un rail relie les étapes, il verdit derrière soi */
+@media screen and (min-width:1000px){
+  .conducteur li{position:relative}
+  .conducteur li:not(:last-child)::after{content:"";position:absolute;left:21.25px;top:36px;width:1.5px;height:18px;background:var(--filet-2);pointer-events:none}
+  .conducteur li:has(.cd-etape.vu)::after{background:var(--vert)}
+}
+
+/* La feuille qui se ferme */
+.voile.part{pointer-events:none}
+
+/* Le bac à sable, tant que personne n'est connecté */
+.porte-essai{display:grid;place-items:center;min-height:64vh}
+.porte-carte{max-width:540px;padding:34px 34px 30px;background:var(--papier);border:1.5px solid var(--encre);box-shadow:8px 8px 0 var(--rose),16px 16px 0 var(--bleu),24px 24px 0 var(--vert)}
+.porte-carte h1{margin-bottom:12px;font-family:var(--titre);font-weight:600;font-size:36px;line-height:1.02;letter-spacing:.01em;text-transform:uppercase}
+.porte-carte p{font-size:15.5px;line-height:1.55;color:var(--attenue);text-wrap:pretty}
+.porte-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:22px}
+.porte-actions .bouton{display:inline-flex;align-items:center;text-decoration:none}
+@media (max-width:520px){.porte-carte{padding:26px 22px;box-shadow:5px 5px 0 var(--rose),10px 10px 0 var(--bleu)}.porte-carte h1{font-size:28px}}
+
+@media (prefers-reduced-motion:no-preference){
+  .medaille-vol{animation:medaille-arrive .5s var(--ease) both}
+  .medaille-vol .mv-signe svg{animation:medaille-tourne .7s var(--ease) .12s both}
+  .medaille-vol.sort{animation:medaille-part .26s var(--sortie) both}
+  .medaille.neuve{animation:medaille-pose .6s var(--ease) both}
+  .etape-corps.arrive-suite{animation:etape-suite .24s var(--ease) both}
+  .etape-corps.arrive-retour{animation:etape-retour .24s var(--ease) both}
+  .voile.part{animation:voile-part .13s ease both}
+  .voile.part .feuille{animation:feuille-part .13s var(--sortie) both}
+  .elan-pips i.plein{transition:background .3s var(--ease),border-color .3s var(--ease)}
+}
+@keyframes medaille-arrive{from{opacity:0;transform:translate(28px,-8px)}to{opacity:1;transform:none}}
+@keyframes medaille-part{to{opacity:0;transform:translateX(18px)}}
+@keyframes medaille-tourne{from{transform:rotate(-120deg) scale(.3)}to{transform:none}}
+@keyframes medaille-pose{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.08);opacity:1}100%{transform:none}}
+@keyframes etape-suite{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+@keyframes etape-retour{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
+@keyframes voile-part{to{opacity:0}}
+@keyframes feuille-part{to{opacity:0;transform:translateY(14px)}}
+@media screen and (max-width:759px){
+  .elan-ligne{grid-template-columns:62px minmax(0,1fr)}
+  .elan-n{font-size:38px}
+  .medailles-vol{left:16px;right:16px;top:calc(var(--haut-barre,56px) + 10px);align-items:stretch}
+}
+@media print{.medailles-vol{display:none}}
 </style>
 </head>
 <body>
@@ -2758,12 +2879,15 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return el("button", { type: "button", class: "lien-modifier", "data-cle": cle, onclick: action, text: texte || "Modifier" });
   }
   // Une jauge : la part remplie, et en option le repère d'un seuil (50 % de TASE, 20 % d'annulation).
-  function jauge(part, seuil, genre) {
-    return el("span", { class: "vjauge" + (genre ? " " + genre : ""), "aria-hidden": "true" }, [
-      el("i", { css: { width: (Math.max(0, Math.min(1, part || 0)) * 100).toFixed(2) + "%" } }),
-      seuil !== undefined && seuil !== null ? el("b", { css: { left: (Math.max(0, Math.min(1, seuil)) * 100).toFixed(2) + "%" } }) : null
+  function jauge(part, seuil, genre, cle) {
+    var p = Math.max(0, Math.min(1, part || 0));
+    return el("span", { class: "vjauge" + (genre ? " " + genre : "") + (cle ? " animee" : ""), "aria-hidden": "true" }, [
+      cle ? el("i", { "data-anime": cle, "data-anime-type": "part", "data-valeur": p.toFixed(4), css: { "--part": p.toFixed(4) } }) : el("i", { css: { width: (p * 100).toFixed(2) + "%" } }),
+      seuil !== undefined && seuil !== null ? el("b", { title: genre === "rythme" ? "Le rythme de l'objectif : où il fallait être hier soir" : null, css: { left: (Math.max(0, Math.min(1, seuil)) * 100).toFixed(2) + "%" } }) : null
     ]);
   }
+  // La part de l'objectif qu'il fallait avoir faite à la fin de la dernière journée ouvrée : le repère de rythme du mois en cours.
+  function partRythme(R) { return R && R.encours && R.jours.length && R.ecoules > 1 ? (R.ecoules - 1) / R.jours.length : null; }
   // Un état n'est jamais dit par la seule couleur : un signe et des mots l'accompagnent.
   function statut(bon, texte) {
     return el("span", { class: "statut " + (bon === null ? "neutre" : (bon ? "bon" : "mauvais")) }, [trait(bon === false ? ICONES.alerte : ICONES.coche, 14), texte]);
@@ -2794,16 +2918,26 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (!annonces || !annonces.parentNode) { annonces = el("div", { class: "annonces", "aria-live": "polite" }); document.body.appendChild(annonces); }
     while (annonces.firstChild) annonces.removeChild(annonces.firstChild);
     var a = { noeud: null, minuteur: null };
+    var temps = el("i", { class: "annonce-temps", "aria-hidden": "true" });
     a.noeud = el("div", { class: "annonce" }, [
+      temps,
       el("span", { class: "annonce-texte", text: texte }),
       defaire ? el("button", { type: "button", class: "annonce-annuler", "data-cle": "annuler-action", text: "Annuler", onclick: function () {
         fermerAnnonce(true);
         Promise.resolve().then(defaire).then(function () { annoncer("C'est annulé."); }, function (err) { alerter(messageErreur(err)); });
       } }) : null
     ]);
-    function partir(ms) { clearTimeout(a.minuteur); a.minuteur = setTimeout(function () { if (annonce === a) fermerAnnonce(); }, ms); }
-    a.noeud.addEventListener("mouseenter", function () { clearTimeout(a.minuteur); });
-    a.noeud.addEventListener("focusin", function () { clearTimeout(a.minuteur); });
+    // Le trait du bas dit le temps qu'il reste pour annuler ; il s'arrête tant que la souris ou le clavier est dessus.
+    function partir(ms) {
+      clearTimeout(a.minuteur);
+      a.minuteur = setTimeout(function () { if (annonce === a) fermerAnnonce(); }, ms);
+      temps.style.animation = "none";
+      void temps.offsetWidth;
+      temps.style.animation = mouvementReduit() ? "none" : "annonce-temps " + ms + "ms linear forwards";
+    }
+    function suspendre() { clearTimeout(a.minuteur); temps.style.animationPlayState = "paused"; }
+    a.noeud.addEventListener("mouseenter", suspendre);
+    a.noeud.addEventListener("focusin", suspendre);
     a.noeud.addEventListener("mouseleave", function () { partir(3000); });
     a.noeud.addEventListener("focusout", function () { partir(3000); });
     annonces.appendChild(a.noeud);
@@ -2813,11 +2947,25 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 
   /* ---------- Les feuilles : fiches, ventes, réglages ---------- */
 
-  function fermerFeuille() {
+  // La feuille qui se ferme s'efface en un instant ; celle qu'une autre remplace part aussitôt, pour ne jamais en voir deux.
+  var voileSortant = null;
+  function oterVoileSortant() { if (voileSortant && voileSortant.parentNode) voileSortant.parentNode.removeChild(voileSortant); voileSortant = null; }
+  function fermerFeuille(aussitot) {
+    aussitot = aussitot === true;
+    if (aussitot) oterVoileSortant();
     if (!feuille) return;
     var f = feuille;
     feuille = null;
-    if (f.voile.parentNode) f.voile.parentNode.removeChild(f.voile);
+    oterVoileSortant();
+    if (f.voile.parentNode) {
+      if (aussitot || mouvementReduit()) f.voile.parentNode.removeChild(f.voile);
+      else {
+        voileSortant = f.voile;
+        f.voile.classList.add("part");
+        f.voile.setAttribute("aria-hidden", "true");
+        setTimeout(function () { if (voileSortant === f.voile) oterVoileSortant(); }, 130);
+      }
+    }
     document.body.classList.remove("feuille-ouverte");
     if (f.retour && document.contains(f.retour)) { try { f.retour.focus(); } catch (e) { /* sans focus */ } }
     if (etat.differe) { etat.differe = false; rendre(); }
@@ -2879,7 +3027,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   // opts : titre, champs, avant (élément), apres (élément), lecture, enregistrer(v) -> promesse, supprimer() -> promesse, libelleEnregistrer, large
   function ouvrirFeuille(opts) {
     var retour = document.activeElement;
-    fermerFeuille();
+    fermerFeuille(true);
     fermerAnnonce();
     var erreurs = el("p", { class: "feuille-erreur", role: "alert" });
     var corps = [];
@@ -3312,24 +3460,156 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return etat.appelsJour.filter(function (a) { return a.conseiller === compte.id && jourParis(new Date(msDe(a.le))) === auj; });
   }
 
+  /* ---------- Mon élan : la journée face à ma journée type, la série, les paliers ---------- */
+  var FLAMME = "M8 14.2c2.5 0 4.3-1.8 4.3-4.2 0-2.9-2.4-4.1-2.9-7.8C7.5 3.5 6.3 5.3 6.3 7.1 5.5 6.7 5 6 4.9 5.1 4.1 6 3.7 7.4 3.7 9.5c0 2.7 1.8 4.7 4.3 4.7Z";
+  var ETOILE = "M8 1.9 9.85 5.7 14 6.3 11 9.25 11.7 13.4 8 11.45 4.3 13.4 5 9.25 2 6.3 6.15 5.7 8 1.9Z";
+  var PALIERS_JOUR = { appels: [10, 25, 50, 75, 100, 150, 200], argumentes: [5, 10, 15, 20, 30], r1p: [1, 2, 3, 5], ventes: [1, 2, 3] };
+  function mediane(l) { var s = l.slice().sort(function (x, y) { return x - y; }), n = s.length; return !n ? 0 : (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2); }
+  function unDixieme(v) { var x = Math.round(v * 10) / 10; return FMT_DECIMAL ? FMT_DECIMAL.format(x) : String(x); }
+  function libellePalier(k, n) {
+    if (k === "appels") return n + NB + "appels";
+    if (k === "argumentes") return n + NB + "argumentés";
+    if (k === "r1p") return n === 1 ? "1er rendez-vous" : n + NB + "rendez-vous";
+    return n === 1 ? "1re vente" : n + NB + "ventes";
+  }
+  // Mes journées d'appels passées, sur ce mois et le précédent : de quoi dire ce qu'est une journée type, tenir une série, garder un record.
+  var elanDemande = {};
+  function mesJournees() {
+    var auj = aujourdhui(), mc = moisDe(auj), avant = decalerMois(mc, -1), par = {};
+    // Le mois d'avant se demande une seule fois : la série peut courir d'un mois sur l'autre.
+    if (sb && !etat.activite[avant] && !elanDemande[avant]) { elanDemande[avant] = true; assurerMois(avant); }
+    [avant, mc].forEach(function (m) {
+      (activiteDu(m) || []).forEach(function (r) {
+        var j = String(r.jour || "").slice(0, 10);
+        if (r.conseiller !== compte.id || j.slice(0, 7) !== m || j >= auj) return;
+        var x = par[j] = par[j] || { jour: j, appels: 0, decroches: 0, argumentes: 0, r1p: 0, ventes: 0 };
+        x.appels += num(r.appels); x.decroches += num(r.decroches); x.argumentes += num(r.argumentes); x.r1p += num(r.r1p); x.ventes += num(r.ventes);
+      });
+    });
+    return Object.keys(par).sort().map(function (k) { return par[k]; }).filter(function (x) { return x.appels > 0; });
+  }
+  function elanDonnees() {
+    var l = mesAppelsDuJour(), prosp = l.filter(function (a) { return a.nature === "prospection"; });
+    var j = {
+      appels: prosp.length,
+      decroches: prosp.filter(function (a) { return a.decroche; }).length,
+      argumentes: prosp.filter(function (a) { return a.argumente; }).length,
+      r1p: l.filter(function (a) { return a.issue === "R1P pris"; }).length,
+      tenus: l.filter(function (a) { return a.nature !== "prospection" && a.argumente; }).length,
+      ventes: l.filter(function (a) { return a.issue === "Vente signée"; }).length
+    };
+    var h = mesJournees(), r = h.slice(-20);
+    function S(k) { return r.reduce(function (s, x) { return s + x[k]; }, 0); }
+    // La journée type : la médiane de mes vingt dernières journées d'appels. Il en faut trois pour la dire.
+    var type = r.length >= 3 ? Math.max(1, Math.round(mediane(r.map(function (x) { return x.appels; })))) : null;
+    var hab = r.length >= 3 ? { decroche: taux(S("decroches"), S("appels")), argumente: taux(S("argumentes"), S("decroches")), r1p: S("r1p") / r.length } : null;
+    // La série : mes journées d'appels d'affilée avec au moins un rendez-vous pris. Aujourd'hui compte dès le premier.
+    var serie = 0;
+    for (var i = h.length - 1; i >= 0 && h[i].r1p > 0; i--) serie++;
+    var enJeu = serie > 0 && j.r1p === 0;
+    if (j.r1p > 0) serie++;
+    var record = h.length >= 3 ? Math.max.apply(null, h.map(function (x) { return x.appels; })) : null;
+    var acquis = [];
+    Object.keys(PALIERS_JOUR).forEach(function (k) { PALIERS_JOUR[k].forEach(function (n) { if (j[k] >= n) acquis.push([k, n]); }); });
+    return {
+      j: j, type: type, hab: hab, serie: serie, enJeu: enJeu, record: record, acquis: acquis,
+      typeAtteint: type !== null && j.appels >= type, recordBattu: record !== null && j.appels > record,
+      suivant: PALIERS_JOUR.appels.filter(function (n) { return n > j.appels; })[0] || null
+    };
+  }
   // Aujourd'hui, en direct : compté sur les appels de la journée, sans attendre les totaux du serveur.
   function chiffresDuJour() {
-    var l = mesAppelsDuJour(), prosp = l.filter(function (a) { return a.nature === "prospection"; });
-    var dec = prosp.filter(function (a) { return a.decroche; }).length, arg = prosp.filter(function (a) { return a.argumente; }).length;
-    var r1p = l.filter(function (a) { return a.issue === "R1P pris"; }).length;
-    var tenus = l.filter(function (a) { return a.nature !== "prospection" && a.argumente; }).length;
-    var ventes = l.filter(function (a) { return a.issue === "Vente signée"; }).length;
-    function chiffre(cle, valeur, lib, sous) {
-      return el("div", { class: "chiffre", "data-cle": "jour-" + cle }, [el("strong", { text: entier(valeur) }), el("span", { class: "chiffre-lib", text: lib }), sous ? el("span", { class: "chiffre-sous", text: sous }) : null]);
+    var E = elanDonnees(), j = E.j;
+    function barre(cle, part, repere) {
+      var p = Math.max(0, Math.min(1, part || 0)).toFixed(4);
+      return el("span", { class: "elan-barre", "aria-hidden": "true" }, [
+        el("i", { "data-anime": "jour-" + cle + "-part", "data-anime-type": "part", "data-valeur": p, css: { "--part": p } }),
+        repere !== null && repere !== undefined && isFinite(repere) && repere > 0 ? el("b", { title: "Votre habitude", css: { left: (Math.max(0, Math.min(1, repere)) * 100).toFixed(2) + "%" } }) : null
+      ]);
     }
-    return el("section", { class: "chiffres-jour", "aria-label": "Mes chiffres du jour" }, [
-      chiffre("appels", prosp.length, prosp.length > 1 ? "appels de prospection" : "appel de prospection"),
-      chiffre("decroches", dec, dec > 1 ? "décrochés" : "décroché", prosp.length ? pourcent(taux(dec, prosp.length)) + " des appels" : null),
-      chiffre("argumentes", arg, arg > 1 ? "argumentés" : "argumenté", dec ? pourcent(taux(arg, dec)) + " des décrochés" : null),
-      chiffre("r1p", r1p, "R1P pris"),
-      chiffre("tenus", tenus, tenus > 1 ? "R1 et R2 tenus" : "R1 ou R2 tenu"),
-      chiffre("ventes", ventes, ventes > 1 ? "ventes" : "vente")
+    function ligne(cle, v, lib, visuel, sous, classe) {
+      return el("div", { class: "elan-ligne l-" + cle + (classe ? " " + classe : ""), "data-cle": "jour-" + cle }, [
+        el("strong", { class: "elan-n", "data-anime": "jour-" + cle, "data-valeur": String(v), text: entier(v) }),
+        el("div", { class: "elan-corps" }, [el("span", { class: "elan-lib", text: lib }), visuel, sous ? el("span", { class: "elan-sous", text: sous }) : null])
+      ]);
+    }
+    function avecHabitude(tx, texte, h) { return tx === null ? "" : pourcent(tx) + " " + texte + (h !== null && h !== undefined ? ", d'habitude " + pourcent(h) : ""); }
+    var tA = E.type ? j.appels / E.type : null, tD = taux(j.decroches, j.appels), tG = taux(j.argumentes, j.decroches);
+    var sousAppels = E.type === null ? "Votre journée type se calcule après trois journées d'appels."
+      : (E.typeAtteint ? "Journée type dépassée : " + pluriel(E.type, "appel", "appels") + " d'habitude" : pourcent(tA) + " de votre journée type (" + pluriel(E.type, "appel", "appels") + ")");
+    var pleins = Math.min(j.r1p, 6), cases = Math.max(pleins, Math.min(6, E.hab ? Math.max(1, Math.ceil(E.hab.r1p)) : 1)), pips = [];
+    for (var i = 0; i < cases; i++) pips.push(el("i", { class: i < pleins ? "plein" : null }));
+    var sousRdv = E.hab ? (j.r1p > E.hab.r1p ? "Au-dessus de votre moyenne" : "Votre moyenne") + " : " + unDixieme(E.hab.r1p) + " par jour" : "";
+    var serie = E.serie >= 2 ? el("p", { class: "elan-serie" + (E.enJeu ? " en-jeu" : ""), "data-cle": "elan-serie" }, [
+      trait(FLAMME, 15), el("strong", { text: E.serie + NB + "jours de suite" }), " avec un rendez-vous" + (E.enJeu ? ", à prolonger aujourd'hui" : "")
+    ]) : null;
+    // Les paliers franchis : le plus haut de chaque sorte. Puis le prochain, sur les appels, le seul qui ne dépend que de soi.
+    var hauts = {}, medailles = [];
+    E.acquis.forEach(function (p) { hauts[p[0]] = p[1]; });
+    if (E.recordBattu) medailles.push(el("li", { class: "medaille m-record", "data-cle": "palier-record" }, [trait(ETOILE, 12), "Record battu : " + pluriel(j.appels, "appel", "appels")]));
+    ["ventes", "r1p", "argumentes", "appels"].forEach(function (k) {
+      if (hauts[k]) medailles.push(el("li", { class: "medaille m-" + k, "data-cle": "palier-" + k + "-" + hauts[k] }, [trait(ETOILE, 12), libellePalier(k, hauts[k])]));
+    });
+    var prochain = E.suivant ? el("p", { class: "elan-prochain", "data-cle": "elan-prochain" }, ["Prochain palier : ", el("strong", { text: libellePalier("appels", E.suivant) }), ", encore " + (E.suivant - j.appels) + "."]) : null;
+    return section("elan", [
+      titreSection("elan", "Mon élan", serie),
+      el("div", { class: "elan-carte" }, [
+        el("div", { class: "elan-lignes" }, [
+          ligne("appels", j.appels, j.appels > 1 ? "appels de prospection" : "appel de prospection", E.type ? barre("appels", tA) : null, sousAppels, E.typeAtteint ? "atteint" : ""),
+          ligne("decroches", j.decroches, j.decroches > 1 ? "décrochés" : "décroché", barre("decroches", tD, E.hab ? E.hab.decroche : null), avecHabitude(tD, "des appels", E.hab ? E.hab.decroche : null)),
+          ligne("argumentes", j.argumentes, j.argumentes > 1 ? "argumentés" : "argumenté", barre("argumentes", tG, E.hab ? E.hab.argumente : null), avecHabitude(tG, "des décrochés", E.hab ? E.hab.argumente : null)),
+          ligne("r1p", j.r1p, "rendez-vous pris", el("span", { class: "elan-pips", "aria-hidden": "true" }, pips), sousRdv)
+        ]),
+        el("p", { class: "elan-pied" }, [
+          el("span", { "data-cle": "jour-tenus" }, [el("strong", { text: entier(j.tenus) }), " " + (j.tenus > 1 ? "R1 et R2 tenus" : "R1 ou R2 tenu")]),
+          el("span", { "data-cle": "jour-ventes" }, [el("strong", { text: entier(j.ventes) }), " " + (j.ventes > 1 ? "ventes" : "vente")])
+        ]),
+        prochain || medailles.length ? el("div", { class: "elan-paliers" }, [prochain, medailles.length ? el("ul", { class: "medailles", "aria-label": "Paliers franchis aujourd'hui" }, medailles) : null]) : null
+      ])
+    ], "elan");
+  }
+
+  // Un palier franchi se dit une fois, en haut de l'écran : le message du bas garde sa place, et son « Annuler ».
+  function medailler(titre, sous, fete) {
+    var zone = document.getElementById("medailles-vol");
+    if (!zone) { zone = el("div", { id: "medailles-vol", class: "medailles-vol", "aria-live": "polite" }); document.body.appendChild(zone); }
+    var entete = app.querySelector(".barre");
+    if (entete) zone.style.top = Math.round(Math.max(0, entete.getBoundingClientRect().bottom) + 14) + "px";
+    var m = el("div", { class: "medaille-vol", role: "status" }, [
+      el("span", { class: "mv-signe", "aria-hidden": "true" }, [trait(ETOILE, 18)]),
+      el("span", { class: "mv-texte" }, [el("strong", { text: titre }), sous ? el("span", { text: sous }) : null])
     ]);
+    zone.appendChild(m);
+    setTimeout(function () { m.classList.add("sort"); setTimeout(function () { if (m.parentNode) m.parentNode.removeChild(m); }, 280); }, 3800);
+    if (fete) feter(false);
+  }
+  // Ce qui a déjà été fêté aujourd'hui est gardé en mémoire : recharger la page ne rejoue rien.
+  var paliersVus = null;
+  function verifierPaliers() {
+    if (!peutSaisir || !pret() || !compte.id) return;
+    var auj = aujourdhui(), E = elanDonnees(), j = E.j, cles = {};
+    E.acquis.forEach(function (p) { cles[p[0] + "-" + p[1]] = [libellePalier(p[0], p[1]) + (p[0] === "appels" || p[0] === "argumentes" ? " aujourd'hui" : ""), "Palier franchi", p[0] === "appels" || p[0] === "argumentes"]; });
+    if (E.typeAtteint) cles.type = ["Journée type atteinte", pluriel(j.appels, "appel", "appels") + ", et la journée continue", true];
+    if (E.recordBattu) cles.record = ["Record battu", pluriel(j.appels, "appel", "appels") + ", votre meilleure journée", true];
+    if (E.serie >= 2 && !E.enJeu) cles.serie = [E.serie + NB + "jours de suite", "avec un rendez-vous pris", false];
+    var signature = [j.appels, j.argumentes, j.r1p, j.ventes].join("/"), noms = Object.keys(cles);
+    if (!paliersVus || paliersVus.jour !== auj) {
+      var m = null;
+      try { m = JSON.parse(lire("vad-paliers") || "null"); } catch (e) { m = null; }
+      paliersVus = m && m.jour === auj && Array.isArray(m.cles) ? { jour: auj, cles: m.cles, signature: signature } : { jour: auj, cles: noms, signature: signature };
+      ecrire("vad-paliers", JSON.stringify({ jour: auj, cles: paliersVus.cles }));
+    }
+    var neufs = noms.filter(function (c) { return paliersVus.cles.indexOf(c) < 0; });
+    // On ne fête que ce qui suit un appel noté : des chiffres arrivés autrement (historique chargé, autre poste) se rangent sans bruit.
+    var bouge = paliersVus.signature !== signature;
+    paliersVus.signature = signature;
+    if (!neufs.length) return;
+    paliersVus.cles = paliersVus.cles.concat(neufs);
+    ecrire("vad-paliers", JSON.stringify({ jour: auj, cles: paliersVus.cles }));
+    if (!bouge) return;
+    neufs.slice(-2).forEach(function (c) { medailler(cles[c][0], cles[c][1], cles[c][2]); });
+    // La médaille toute neuve se pose aussi dans « Mon élan ».
+    neufs.forEach(function (c) { var n = app.querySelector('[data-cle="palier-' + c + '"]'); if (n) n.classList.add("neuve"); });
   }
 
   // Le mois, d'un coup d'œil : marge nette face à l'objectif, TASE et annulations.
@@ -3344,7 +3624,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       el("div", { class: "bm-marge" }, [
         el("p", { class: "bm-lib", text: "Marge nette de " + MOIS_LONGS[Number(mc.slice(5, 7)) - 1] }),
         el("p", { class: "bm-valeur" }, [el("strong", { text: euros(L.t.marge_nette) }), obj ? el("span", { text: " sur " + euros(obj) }) : null]),
-        obj ? jauge(L.part) : null,
+        obj ? jauge(L.part, partRythme(R), "rythme", "mois-marge") : null,
         el("p", { class: "bm-sous", text: obj ? (R.reste > 0 ? (R.parJour ? "Reste " + euros(R.reste) + ", soit " + euros(R.parJour) + " par jour ouvré" : "Reste " + euros(R.reste)) : "Objectif atteint") : "Pas d'objectif de marge réglé" })
       ]),
       el("div", { class: "bm-taux" }, [
@@ -3587,12 +3867,15 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function allerEtape(pas) {
     var a = etat.appel;
     if (!a) return;
+    var ordre = PARCOURS.map(function (x) { return x[0]; }), sens = ordre.indexOf(pas) - ordre.indexOf(a.pas);
     a.pas = pas;
     if (a.vus.indexOf(pas) < 0) a.vus.push(pas);
     sauverBrouillon();
     rendre();
     var corps = document.getElementById("etape-corps");
     if (corps) {
+      // L'étape arrive du côté où l'on va : la suite par la droite, le retour par la gauche.
+      if (sens && !mouvementReduit()) corps.classList.add(sens > 0 ? "arrive-suite" : "arrive-retour");
       var haut = corps.getBoundingClientRect().top;
       if (haut < 0 || haut > window.innerHeight * 0.6) allerA("etape-corps", false);
       try { corps.focus({ preventScroll: true }); } catch (e) { /* sans focus */ }
@@ -5780,6 +6063,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var sous = [];
     if (L.objectif > 0) {
       sous.push(el("p", { class: "tuile-sous", text: pourcent(L.part) + " de l'objectif" + (R.projection !== null && R.encours ? " · au rythme actuel, " + euros(R.projection) + " à la fin du mois" : "") }));
+      var pr = partRythme(R), ecart = pr === null ? null : t.marge_nette - L.objectif * pr;
+      if (ecart !== null && R.reste > 0) sous.push(ecart >= 0 ? statut(true, "En avance sur le rythme de l'objectif : " + euros(ecart) + " de plus qu'attendu hier soir") : el("p", { class: "tuile-sous", "data-cle": "rythme-retard", text: "Pour tenir le rythme de l'objectif, il fallait " + euros(-ecart) + " de plus hier soir." }));
       if (R.encours) sous.push(el("p", { class: "tuile-sous fort", text: R.reste > 0 ? (R.restants ? "Reste " + euros(R.reste) + " en " + pluriel(R.restants, "jour ouvré", "jours ouvrés") + ", soit " + euros(R.parJour) + " par jour" : "Reste " + euros(R.reste)) : "Objectif atteint" }));
       else sous.push(el("p", { class: "tuile-sous fort", text: R.reste > 0 ? "Manquait " + euros(R.reste) : "Objectif atteint" }));
     } else sous.push(el("p", { class: "tuile-sous", text: "Pas d'objectif de marge réglé" }));
@@ -5789,19 +6074,19 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         el("div", { class: "tuile hero", "data-cle": "tuile-marge" }, [
           el("p", { class: "tuile-lib", text: "Marge nette" + (portee === "equipe" ? " de l'équipe" : "") }),
           el("p", { class: "tuile-valeur" }, [el("strong", { text: euros(t.marge_nette) }), L.objectif > 0 ? el("span", { text: " sur " + euros(L.objectif) }) : null]),
-          L.objectif > 0 ? jauge(L.part) : null
+          L.objectif > 0 ? jauge(L.part, partRythme(R), "rythme", "res-marge") : null
         ].concat(sous, [t.marge_annulee ? el("p", { class: "tuile-sous", text: euros(t.marge) + " signés, " + euros(t.marge_annulee) + " annulés dans le mois" }) : null])),
         el("div", { class: "tuile", "data-cle": "tuile-tase" }, [
           el("p", { class: "tuile-lib", text: "TASE" }),
           el("p", { class: "tuile-valeur" }, [el("strong", { text: t.actes ? pourcent(L.tase) : "Pas de vente" })]),
-          t.actes ? jauge(L.tase, L.seuilTase) : null,
+          t.actes ? jauge(L.tase, L.seuilTase, null, "res-tase") : null,
           t.actes ? statut(L.taseOk, L.taseOk ? "Au-dessus de " + pourcent(L.seuilTase) : "Il manque " + pluriel(L.manqueEngageants, "acte engageant", "actes engageants") + " pour " + pourcent(L.seuilTase)) : null,
           el("p", { class: "tuile-sous", text: pluriel(t.engageants, "acte engageant", "actes engageants") + " sur " + pluriel(t.actes, "acte", "actes") })
         ]),
         el("div", { class: "tuile", "data-cle": "tuile-annulation" }, [
           el("p", { class: "tuile-lib", text: "Annulations" }),
           el("p", { class: "tuile-valeur" }, [el("strong", { text: L.annulation === null ? "Pas de vente" : pourcent(L.annulation) })]),
-          L.annulation === null ? null : jauge(Math.min(1, L.annulation), L.plafond, "plafond"),
+          L.annulation === null ? null : jauge(Math.min(1, L.annulation), L.plafond, "plafond", "res-annulation"),
           L.annulation === null ? null : statut(L.annulationOk, L.annulationOk ? "Sous le plafond de " + pourcent(L.plafond) : "Au-dessus du plafond de " + pourcent(L.plafond)),
           el("p", { class: "tuile-sous", text: euros(t.marge_annulee) + " annulés en " + MOIS_LONGS[Number(m.slice(5, 7)) - 1] + " (" + pluriel(t.annulations, "vente", "ventes") + "), pour " + euros(t.marge) + " signés" })
         ])
@@ -6685,7 +6970,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       ["Mon Réseau Local", "Les actes pare-feu, wifi privé ou wifi public."],
       ["Accompagnement Pro", "La ligne directe vers nous après la signature, au lieu du centre d'appels d'Orange."],
       ["Macrozone Rouge", "Les communes prioritaires définies par Orange : la fiche porte la mention."],
-      ["Remise créateur", "30 % pendant 12 mois sur les offres internet et mobile d'Orange Pro, pour les entreprises de moins de deux ans."]
+      ["Remise créateur", "30 % pendant 12 mois sur les offres internet et mobile d'Orange Pro, pour les entreprises de moins de deux ans."],
+      ["Journée type", "Le nombre d'appels d'une de vos journées ordinaires : la médiane de vos vingt dernières journées d'appels. C'est le repère de Mon élan, il se calcule tout seul."],
+      ["Série", "Vos journées d'appels d'affilée avec au moins un rendez-vous pris. Une journée sans appel ne la casse pas."],
+      ["Palier", "Un cap de la journée : 10, 25, 50 appels, 5 argumentés, le premier rendez-vous. Chacun se fête une fois."]
     ];
     ouvrirFeuille({
       titre: "Le copilote en bref",
@@ -7183,8 +7471,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 
   /* ---------- La recherche partout : Ctrl+K, ou la touche / ---------- */
   var palette = null;
-  // L'adresse du bac à sable. Vide : il n'est proposé nulle part. Il contient les scripts, donc il ne s'héberge que derrière la connexion.
-  var LIEN_ESSAI = "";
+  // L'adresse du bac à sable. La page ne contient aucun script : elle les lit avec la session du copilote. Vide : il n'est proposé nulle part.
+  var LIEN_ESSAI = "essai.html";
   var SUR_MAC = /Mac|iPhone|iPad/.test(String((window.navigator && (navigator.platform || navigator.userAgent)) || ""));
   function auDoigt() { try { return window.matchMedia("(hover:none),(pointer:coarse)").matches; } catch (e) { return false; } }
   function telLisible(n) { return /^0\d{9}$/.test(n) ? n.replace(/(\d\d)(?=\d)/g, "$1 ") : n; }
@@ -7770,6 +8058,53 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }).concat(autres.length ? [el("div", { class: "si-scripts" }, [el("p", { class: "si-titre", text: vus.length ? "Les autres sujets" : "Vos arguments, sujet par sujet" })].concat(autres.map(plie)))] : []));
   }
 
+  /* ---------- Le mouvement après coup ---------- */
+  // La page se reconstruit à chaque mise à jour : la dernière valeur affichée de chaque chiffre vit ici, par clé.
+  // Un chiffre qui a changé repart de l'ancien ; une jauge glisse jusqu'à sa nouvelle part. Mouvement réduit : tout est posé d'un coup.
+  var mouvement = { vus: {}, actifs: {}, boucle: null };
+  function horloge() { return window.performance && performance.now ? performance.now() : Date.now(); }
+  function valeurEnCours(cle, maintenant) {
+    var a = mouvement.actifs[cle];
+    if (!a) return mouvement.vus[cle];
+    var p = Math.min(1, Math.max(0, (maintenant - a.t0) / a.duree));
+    return a.de + (a.a - a.de) * (1 - Math.pow(1 - p, 3));
+  }
+  function poserAnime(n, v) {
+    if (n.getAttribute("data-anime-type") === "part") n.style.setProperty("--part", Math.max(0, Math.min(1, v)).toFixed(4));
+    else n.textContent = entier(v);
+  }
+  function tourMouvement() {
+    var maintenant = horloge(), reste = false;
+    Object.keys(mouvement.actifs).forEach(function (cle) {
+      var a = mouvement.actifs[cle], fini = maintenant - a.t0 >= a.duree, v = fini ? a.a : valeurEnCours(cle, maintenant);
+      var noeuds = document.querySelectorAll('[data-anime="' + cle + '"]');
+      for (var i = 0; i < noeuds.length; i++) poserAnime(noeuds[i], v);
+      if (fini) delete mouvement.actifs[cle]; else reste = true;
+    });
+    mouvement.boucle = reste ? window.requestAnimationFrame(tourMouvement) : null;
+  }
+  function animerRendu(entree) {
+    var noeuds = app.querySelectorAll("[data-anime]");
+    if (!noeuds.length) return;
+    var maintenant = horloge(), calme = mouvementReduit() || typeof window.requestAnimationFrame !== "function", lancer = false;
+    for (var i = 0; i < noeuds.length; i++) {
+      var n = noeuds[i], cle = n.getAttribute("data-anime"), cible = Number(n.getAttribute("data-valeur")), part = n.getAttribute("data-anime-type") === "part";
+      if (!isFinite(cible)) continue;
+      var actif = mouvement.actifs[cle];
+      if (calme) { delete mouvement.actifs[cle]; mouvement.vus[cle] = cible; poserAnime(n, cible); continue; }
+      if (actif && actif.a === cible) { poserAnime(n, valeurEnCours(cle, maintenant)); lancer = true; continue; }
+      var depart = actif ? valeurEnCours(cle, maintenant) : mouvement.vus[cle];
+      // Première fois qu'on voit cette valeur : une jauge se remplit à l'arrivée sur la page, un chiffre est posé tel quel.
+      if (depart === undefined) depart = part && entree ? 0 : cible;
+      mouvement.vus[cle] = cible;
+      if (depart === cible) { delete mouvement.actifs[cle]; poserAnime(n, cible); continue; }
+      mouvement.actifs[cle] = { de: depart, a: cible, t0: maintenant, duree: part ? 900 : 650 };
+      poserAnime(n, depart);
+      lancer = true;
+    }
+    if (lancer && !mouvement.boucle) mouvement.boucle = window.requestAnimationFrame(tourMouvement);
+  }
+
   /* ---------- Rendu ---------- */
 
   function pret() { return COLLECTIONS.every(function (c) { return etat.charge[c]; }) && etat.tables; }
@@ -7811,6 +8146,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         } catch (e) { /* sans focus */ }
       }
     }
+    animerRendu(entree);
+    verifierPaliers();
     etat.differe = false;
     majTitre();
   }
