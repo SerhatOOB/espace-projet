@@ -2033,6 +2033,30 @@ body.palette-ouverte{overflow:hidden}
   .medailles-vol{left:16px;right:16px;top:calc(var(--haut-barre,56px) + 10px);align-items:stretch}
 }
 @media print{.medailles-vol{display:none}}
+
+/* ---------- Lot 5 : une page, une idée ---------- */
+/* Ma journée : à gauche ce qu'il y a à faire ; à droite mes chiffres du jour et du mois, puis les autres appels */
+.mois-cote .bandeau-mois{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px;padding:16px 18px}
+.mois-cote .bm-marge,.mois-cote .bm-payplan{grid-column:1 / -1}
+.mois-cote .bandeau-mois .lien-carte{grid-column:1 / -1;justify-self:start}
+.mois-cote .bm-valeur strong{font-size:30px}
+.autre-appel{display:flex;flex-direction:column;gap:8px}
+.bloc-session > .replie + .replie{border-top:0}
+.bloc-session > .replie .session{margin-bottom:16px}
+.bloc-session > .replie .derniers{margin-bottom:12px}
+.contacts-createurs{margin-top:2px}
+.contact-quand span{-webkit-hyphens:auto;hyphens:auto;overflow-wrap:anywhere}
+.section > .replie .contacts{margin-bottom:10px}
+/* Les scripts : le titre et l'angle d'abord, le texte en un clic */
+.scripts-grille{align-items:start}
+.sc-plie{border-top:1px solid var(--filet)}
+.sc-plie > summary{display:flex;align-items:center;gap:10px;padding:12px 0 0;font-size:14px;font-weight:700;list-style:none;cursor:pointer}
+.sc-plie > summary::-webkit-details-marker{display:none}
+.sc-plie > summary::before{content:"+";flex:none;display:grid;place-items:center;width:20px;height:20px;border:1.5px solid var(--encre);border-radius:50%;font-size:14px;line-height:1}
+.sc-plie[open] > summary{padding-bottom:12px}
+.sc-plie[open] > summary::before{content:"\2212"}
+.sc-plie > summary:hover::before{background:var(--rose);border-color:var(--rose);color:var(--suie)}
+@media (prefers-reduced-motion:no-preference){.sc-plie[open] > .sc-textes{animation:deplie .28s var(--ease) both}}
 </style>
 </head>
 <body>
@@ -3600,10 +3624,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var chemin = [];
     if (s.decroche !== undefined) chemin.push(s.decroche ? "Décroché" : "Pas décroché");
     if (s.argumente !== undefined) chemin.push(s.argumente ? "argumenté" : "non argumenté");
-    return section("session", [
-      titreSection("session", "Session de prospection"),
-      el("p", { class: "note-discrete session-intro", text: "Pour les numéros composés hors du copilote : chaque appel se note en deux touches, et vos chiffres suivent." }),
-      el("div", { class: "session" }, [
+    var boiteSession = el("div", { class: "session" }, [
         el("div", { class: "session-scenario" }, [el("label", { class: "champ-lib", for: "session-scenario", text: "Scénario" }), choixScenario]),
         el("div", { class: "session-pas", role: "group", "aria-labelledby": "session-question" }, [
           el("p", { class: "session-question", id: "session-question" }, [chemin.length ? el("span", { class: "session-chemin", text: chemin.join(", ") + " · " }) : null, pas.q]),
@@ -3616,8 +3637,19 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
             el("button", { type: "button", class: "lien-action", "data-cle": "saisie-retour", text: "Revenir", onclick: reculerSaisie }), " ou touche Échap."
           ])
         ])
+      ]);
+    // Les appels qui ne passent pas par la file : un numéro hors des fiches, un appel composé à la main, et ceux du jour.
+    return section("session", [
+      titreSection("session", "Autres appels"),
+      el("div", { class: "autre-appel" }, [
+        el("button", { type: "button", class: "bouton secondaire large", "data-cle": "appel-guide", onclick: function () { nouvelAppel(null); } }, [trait(ICONES.appel, 16), " Appel guidé sans fiche"]),
+        el("p", { class: "note-discrete", text: "Pour un numéro qui n'est pas dans vos fiches : le script s'ouvre, la fiche se remplit pendant l'appel." })
       ]),
-      el("button", { type: "button", class: "bouton secondaire large", "data-cle": "appel-guide", onclick: function () { nouvelAppel(null); } }, [trait(ICONES.appel, 16), " Appel guidé sans fiche"])
+      replierMemo("session-ouverte", "Noter un appel passé hors du copilote", [
+        el("p", { class: "note-discrete session-intro", text: "Un numéro composé à la main se note en deux touches, et vos chiffres suivent." }),
+        boiteSession
+      ], "vad-session-ouverte"),
+      blocAppelsDuJour()
     ], "bloc-session");
   }
   function reculerSaisie() {
@@ -3706,10 +3738,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
 
   function blocAppelsDuJour() {
-    var l = mesAppelsDuJour().slice(0, 8);
+    var tous = mesAppelsDuJour(), l = tous.slice(0, 8);
     if (!l.length) return null;
-    return section("derniers", [
-      titreSection("derniers", "Mes derniers appels"),
+    return replier("derniers-ouverts", "Mes derniers appels, " + pluriel(tous.length, "noté", "notés") + " aujourd'hui", [
       el("ol", { class: "derniers" }, l.map(function (a) {
         var p = a.prospect ? prospectPar(a.prospect) : null;
         return el("li", { class: "dernier" }, [
@@ -4962,7 +4993,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
     var affiche = trouvees.slice(0, etat.plusDeFiches ? 2000 : 120);
     return [
-      teteDePage(null, estAdmin && etat.conseillerVu ? "Fiches de l'équipe" : "Mes fiches", null, [boutonAjout("Nouvelle fiche", "nouvelle-fiche", function () { ouvrirFiche(null); }), choixConseiller].filter(Boolean)),
+      teteDePage(null, estAdmin && etat.conseillerVu ? "Fiches de l'équipe" : "Mes fiches", "Toutes les fiches, de la première prise de contact à la signature. Cherchez un nom, une ville ou un numéro, filtrez par étape ; un clic ouvre la fiche et son historique.", [boutonAjout("Nouvelle fiche", "nouvelle-fiche", function () { ouvrirFiche(null); }), choixConseiller].filter(Boolean)),
       el("div", { class: "fiches-outils" }, [el("div", { class: "champ" }, [el("label", { class: "champ-lib", for: "cherche-fiches", text: "Chercher" }), cherche]), filtres]),
       trouvees.length ? el("ol", { class: "fiches-liste" }, affiche.map(ligneFiche)) : el("p", { class: "vide", text: base.length ? "Aucune fiche ne correspond." : "Pas encore de fiche. Elles se créent pendant vos appels, ou avec « Nouvelle fiche »." }),
       trouvees.length > affiche.length ? el("button", { type: "button", class: "lien-action", "data-cle": "plus-de-fiches", text: "Afficher les " + trouvees.length + " fiches", onclick: function () { etat.plusDeFiches = true; rendre(); } }) : null
@@ -5907,17 +5938,18 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       corps.push(avancementRecherche(r));
     }
     return [
-      teteDePage("Radar créateurs", "Créateurs à appeler", "Les entreprises qui viennent de naître, partout en France. La recherche lit les annonces de création du BODACC, puis vérifie chaque entreprise dans Sirene, en direct. Toutes ont droit à la remise créateur de 30 % pendant 12 mois, Connect Pro compris.", null),
-      section("radar-filtres", [titreSection("radar-filtres", "Ma recherche")].concat(r && !R.filtresOuverts ? [resumeRecherche(r)] : [filtresCreateurs()])),
+      teteDePage("Radar créateurs", "Créateurs à appeler", "Les entreprises qui viennent de naître, partout en France. Toutes ont droit à la remise créateur de 30 % pendant 12 mois, Connect Pro compris.", null),
+      section("radar-filtres", [titreSection("radar-filtres", "Ma recherche")].concat(!R.filtresOuverts ? [resumeRecherche(r || { filtres: R.filtres }, !r)] : [filtresCreateurs()])),
       r ? chiffresCreateurs(r) : null,
       r ? section("radar-liste", [titreSection("radar-liste", r.leads.length ? entier(r.leads.length) + NB + (r.leads.length > 1 ? "créateurs" : "créateur") + " à appeler" : "À appeler")].concat(corps)) : null,
       estAdmin ? blocSuiviCreateurs() : null,
-      el("p", { class: "note-discrete radar-regles", text: "Chaque appel dit qui appelle et pourquoi. Un créateur qui ne veut plus être appelé passe en «\u00a0Perdu\u00a0» dans sa fiche : il ne revient plus dans les recherches. Les entrepreneurs qui ont refusé la diffusion de leurs données ne sont jamais proposés. Outre-mer exclu : les offres Orange y relèvent d'Orange Caraïbe et d'Orange Réunion." })
+      el("p", { class: "note-discrete radar-regles", text: "La recherche lit les annonces de création du BODACC, puis vérifie chaque entreprise dans Sirene, en direct. Chaque appel dit qui appelle et pourquoi. Un créateur qui ne veut plus être appelé passe en «\u00a0Perdu\u00a0» dans sa fiche : il ne revient plus dans les recherches. Les entrepreneurs qui ont refusé la diffusion de leurs données ne sont jamais proposés. Outre-mer exclu : les offres Orange y relèvent d'Orange Caraïbe et d'Orange Réunion." })
     ];
   }
 
   // Une recherche faite : ses critères tiennent sur une ligne, et la liste remonte.
-  function resumeRecherche(r) {
+  // avant : aucune recherche lancée encore ; le bouton principal la lance.
+  function resumeRecherche(r, avant) {
     var f = r.filtres;
     var zone = f.regions.length ? f.regions.map(function (k) { var x = REGIONS_RADAR.filter(function (g) { return g[0] === k; })[0]; return x ? x[1] : k; }).join(", ") : "Toute la France";
     var act = f.familles.indexOf("toutes") >= 0 ? "Toutes les activités" : f.familles.map(function (k) { var x = famille(k); return x ? x[1] : k; }).join(", ");
@@ -5925,7 +5957,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var texte = [zone, act, per, txt(f.motcle) ? "«\u00a0" + txt(f.motcle) + "\u00a0»" : "", f.societes ? "Sociétés seulement" : ""].filter(Boolean).join(" · ");
     return el("div", { class: "radar-resume" }, [
       el("p", { class: "radar-resume-texte", text: texte }),
-      el("div", { class: "radar-resume-actions" }, [
+      el("div", { class: "radar-resume-actions" }, avant ? [
+        el("button", { type: "button", class: "bouton", "data-cle": "radar-chercher", onclick: lancerRecherche }, [trait(ICONES.loupe, 15), " Chercher les créateurs"]),
+        el("button", { type: "button", class: "bouton-clair", "data-cle": "radar-modifier", onclick: function () { etat.radar.filtresOuverts = true; rendre(); } }, [trait(ICONES.crayon, 13), "Modifier la recherche"])
+      ] : [
         el("button", { type: "button", class: "bouton-clair", "data-cle": "radar-modifier", onclick: function () { etat.radar.filtresOuverts = true; rendre(); } }, [trait(ICONES.crayon, 13), "Modifier la recherche"]),
         el("button", { type: "button", class: "lien-action", "data-cle": "radar-relancer", text: "Relancer", onclick: lancerRecherche })
       ])
@@ -5936,6 +5971,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function blocCreateursJour() {
     restaurerRecherche();
     var r = etat.radar.r, n = r ? r.leads.length : 0;
+    // Sans liste en cours, une ligne au bas de la file suffit (lienCreateursJour).
+    if (!n) return null;
     return section("createurs-jour", [
       titreSection("createurs-jour", "Créateurs à appeler", el("button", { type: "button", class: "lien-action", "data-cle": "voir-createurs", text: n ? "Voir les " + entier(n) : "Lancer une recherche", onclick: function () { changerVue("createurs"); } })),
       el("p", { class: "section-intro", text: n ? pluriel(n, "créateur trouvé", "créateurs trouvés") + " par votre dernière recherche, prêts à être appelés." : "Les entreprises qui viennent de naître, partout en France. Toutes ont droit à la remise créateur de 30 % pendant 12 mois." }),
@@ -5971,7 +6008,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       return el("button", { type: "button", role: "radio", "aria-checked": on ? "true" : "false", class: "seg-btn" + (on ? " actif" : ""), "data-cle": "portee-" + o[0], text: o[1], onclick: function () { etat.portee = o[0]; rendre(); } });
     }));
     var tmk = el("label", { class: "case-lib discret" }, [el("input", { type: "checkbox", "data-cle": "sans-tmk", checked: etat.sansTmk, onchange: function (e) { etat.sansTmk = e.target.checked; rendre(); } }), el("span", { text: "Sans les RDV de la TMK" })]);
-    var tete = teteDePage(null, "Résultats", null, [choixMois, choixPortee, tmk]);
+    var tete = teteDePage(null, "Résultats", portee === "equipe" ? "Le mois de l'équipe face à son objectif, puis le détail et chaque conseiller." : "Votre mois face à l'objectif, puis le détail. Les chiffres de l'équipe sont à un clic.", [choixMois, choixPortee, tmk]);
     var lignes = lignesDe(m, portee);
     if (!lignes) return [tete, el("p", { class: "chargement", role: "status" }, [el("span", { class: "rond", "aria-hidden": "true" }), "Chargement des chiffres"])];
     var objectif = portee === "equipe" ? objectifEquipe(activiteDu(m), m) : objectifDe(compte.email, m);
@@ -6810,9 +6847,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       corps.push(el("ol", { class: "contacts plus-tard" }, f.plusTard.map(ligneContact)));
     }
     if (f.prochainsJours.length) {
-      corps.push(el("h3", { class: "sous-titre", text: "Les prochains jours" }));
-      corps.push(el("ol", { class: "contacts plus-tard" }, f.prochainsJours.slice(0, 5).map(ligneContact)));
-      if (f.prochainsJours.length > 5) corps.push(el("button", { type: "button", class: "lien-action", "data-cle": "voir-fiches", text: "Voir les " + f.prochainsJours.length + " contacts prévus", onclick: function () { etat.filtre = "actifs"; changerVue("prospects"); } }));
+      corps.push(replier("prochains-jours", "Les prochains jours : " + pluriel(f.prochainsJours.length, "contact prévu", "contacts prévus"), [
+        el("ol", { class: "contacts plus-tard" }, f.prochainsJours.slice(0, 5).map(ligneContact)),
+        f.prochainsJours.length > 5 ? el("button", { type: "button", class: "lien-action", "data-cle": "voir-fiches", text: "Voir les " + f.prochainsJours.length + " contacts prévus", onclick: function () { etat.filtre = "actifs"; changerVue("prospects"); } }) : null
+      ]));
     }
     if (f.sansDate.length) {
       corps.push(el("p", { class: "note-discrete" }, [
@@ -6821,7 +6859,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       ]));
     }
     return section("contacts", [titreSection("contacts", suite.length ? "Ensuite dans la file" : "À venir", boutonAjout("Nouvelle fiche", "nouvelle-fiche", function () { ouvrirFiche(null); }))]
-      .concat(corps.length ? corps : [el("p", { class: "vide-contacts", text: "Rien d'autre de prévu. Les fiches que vous prenez dans Créateurs arrivent ici." })]));
+      .concat(corps.length ? corps : [el("p", { class: "vide-contacts", text: "Rien d'autre de prévu. Les fiches que vous prenez dans Créateurs arrivent ici." })]).concat([lienCreateursJour()]));
+  }
+  function lienCreateursJour() {
+    restaurerRecherche();
+    if (etat.radar.r && etat.radar.r.leads.length) return null;
+    return el("p", { class: "note-discrete contacts-createurs" }, ["Besoin de nouvelles fiches ? ", el("button", { type: "button", class: "lien-action", "data-cle": "voir-createurs", text: "Cherchez des créateurs", onclick: function () { changerVue("createurs"); } }), " : les entreprises qui viennent de naître, avec 30\u00a0% de remise pendant un an."]);
   }
   function ligneContact(p) {
     var t = msDe(p.rappel_le), date = isFinite(t), retard = date && t < Date.now(), auj = date && jourParis(new Date(t)) === aujourdhui();
@@ -6876,10 +6919,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       blocBienDemarrer(),
       el("div", { class: "jour-grille" }, [
         el("div", { class: "jour-colonne" }, [blocProchainAppel(f), conseilHeure(), blocAlertes(), blocSuivis(), blocAConfirmer(), blocContacts(f), blocCreateursJour()]),
-        el("div", { class: "jour-colonne cote" }, [chiffresDuJour(), blocSession(), blocAppelsDuJour()])
-      ]),
-      bandeauMois()
+        el("div", { class: "jour-colonne cote" }, [chiffresDuJour(), blocMois(), blocSession()])
+      ])
     ];
+  }
+  // Le mois, à côté de la journée : la marge face à l'objectif, la qualité des ventes, les annulations.
+  function blocMois() {
+    return section("mois", [titreSection("mois", "Mon mois"), bandeauMois()], "mois-cote");
   }
 
   /* ---------- L'aide : le copilote en bref, et les mots du métier ---------- */
@@ -6936,7 +6982,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       onglet("resultats", "Résultats", 0), onglet("scripts", "Scripts", 0), onglet("mur", "Mur", 0)
     ] : [
       onglet("journee", "Ma journée", signal, "Journée"),
-      onglet("appel", etat.appel ? "Appel en cours" : "Appel", 0, "Appel", !!etat.appel),
+      // L'appel n'a d'onglet que pendant un appel : on l'ouvre depuis la journée, les fiches ou la recherche.
+      etat.appel || etat.vue === "appel" ? onglet("appel", etat.appel ? "Appel en cours" : "Appel", 0, "Appel", !!etat.appel) : null,
       onglet("prospects", "Fiches", 0),
       onglet("createurs", "Créateurs", 0),
       onglet("resultats", "Résultats", 0),
@@ -7203,6 +7250,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 
   /* ---------- Plier ce qui sert moins ---------- */
   // Un bloc replié : ouvert ou fermé, il le reste d'un affichage à l'autre.
+  function replierMemo(cle, titre, enfants, memoire) {
+    var d = replier(cle, titre, enfants, lire(memoire) === "oui");
+    d.addEventListener("toggle", function () { ecrire(memoire, d.open ? "oui" : null); });
+    return d;
+  }
+  function sessionOuverte() { var o = etat.siOuverts && etat.siOuverts["session-ouverte"]; return o === undefined ? lire("vad-session-ouverte") === "oui" : !!o; }
   function replier(cle, titre, enfants, ouvert) {
     etat.siOuverts = etat.siOuverts || {};
     var o = etat.siOuverts[cle] === undefined ? !!ouvert : etat.siOuverts[cle];
@@ -7233,11 +7286,28 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }));
     var corps = el("div", { class: "scripts-corps" }, q ? parties.map(function (o) { return o[2](); }) : [actif[2]()]);
     if (q) filtrerScripts(corps, q);
+    plierScripts(corps, !!q);
     return [
       teteDePage(null, "Scripts", estAdmin ? "Vous pouvez tout modifier : les conseillers voient la nouvelle version aussitôt, même en plein appel." : "Une partie à la fois, ou un mot à chercher partout : scénarios, découverte, étapes de l'appel et objections.", null),
       el("div", { class: "scripts-outils" }, [onglets, el("div", { class: "champ scripts-cherche" }, [el("label", { class: "champ-lib", for: "cherche-scripts", text: "Chercher dans les scripts" }), cherche])]),
       corps
     ];
+  }
+  // Chaque carte garde son titre, son angle et ses chiffres ; le texte se déplie. Une recherche ouvre ce qu'elle trouve.
+  var LIBELLES_PLIS = { "bloc-scenarios": "Lire le script", "bloc-decouverte": "Les questions et les arguments", "bloc-etapes": "Lire les textes" };
+  function plierScripts(racine, tousOuverts) {
+    etat.scriptsOuverts = etat.scriptsOuverts || {};
+    [].slice.call(racine.querySelectorAll("article.script-carte")).forEach(function (art) {
+      var dl = art.querySelector(":scope > dl.sc-textes");
+      if (!dl) return;
+      var sec = art.closest("section"), h = art.querySelector("h3"), id = sec ? sec.id : "", cle = id + ":" + (h ? h.textContent : "");
+      var d = el("details", { class: "sc-plie", open: tousOuverts || etat.scriptsOuverts[cle] ? true : null }, [
+        el("summary", { "data-cle": "plie-" + plat(cle).replace(/[^a-z0-9]+/g, "-") }, [el("span", { text: LIBELLES_PLIS[id] || "Lire" })])
+      ]);
+      art.replaceChild(d, dl);
+      d.appendChild(dl);
+      d.addEventListener("toggle", function () { if (!tousOuverts) etat.scriptsOuverts[cle] = d.open; });
+    });
   }
   function filtrerScripts(racine, q) {
     var n = 0;
@@ -8171,8 +8241,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (etat.vue === "journee") {
       // La saisie rapide au clavier : 1 à 4 pour choisir, retour arrière pour revenir.
       var pas = PAS[etat.saisie.pas], n = Number(k);
-      if (pas && n >= 1 && n <= pas.o.length && /^[1-9]$/.test(k)) { e.preventDefault(); if (Date.now() >= gardeChiffres) choisirSaisie(pas.o[n - 1][0]); return; }
-      if (k === "Backspace" && etat.saisie.pas !== "decroche") { e.preventDefault(); reculerSaisie(); return; }
+      // La saisie à la main n'écoute le clavier que si son bloc est ouvert : un chiffre tapé par erreur ne note rien.
+      if (pas && n >= 1 && n <= pas.o.length && /^[1-9]$/.test(k) && sessionOuverte()) { e.preventDefault(); if (Date.now() >= gardeChiffres) choisirSaisie(pas.o[n - 1][0]); return; }
+      if (k === "Backspace" && etat.saisie.pas !== "decroche" && sessionOuverte()) { e.preventDefault(); reculerSaisie(); return; }
       var cible = k === "a" || k === "A" ? "prochain-appeler" : (k === "p" || k === "P" ? "prochain-passer" : "");
       var bouton = cible ? app.querySelector('[data-cle="' + cible + '"]') : null;
       if (bouton) { e.preventDefault(); bouton.click(); }
