@@ -1031,16 +1031,6 @@ li.contact .bouton.petit:hover{background:var(--fort);color:var(--fort-texte)}
 
 /* Un bouton reste un bouton : pas de soulignement sur ceux qui sont des liens (Mail, par exemple). */
 a.bouton,a.bouton-clair{text-decoration:none}
-
-/* Le support projeté le jour J : un plan sombre, comme le support lui-même */
-.support-jour{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 40px;align-items:center;width:100%;max-width:840px;padding:30px 34px;color:#FFFDF8;background:linear-gradient(90deg,rgba(30,30,30,.97) 0%,rgba(30,30,30,.9) 48%,rgba(30,30,30,.55) 100%),url("support/v/aube.jpg") center/cover no-repeat #262626;border:1px solid rgba(255,253,248,.12)}
-.support-jour h2{margin:0;color:#FFFDF8}
-.support-jour h2::after{content:"";display:block;width:120px;height:7px;margin-top:12px;background:#FF97CA;-webkit-mask:var(--vague) no-repeat left center/contain;mask:var(--vague) no-repeat left center/contain}
-.support-jour p{margin:12px 0 0;max-width:60ch;font-size:14.5px;line-height:1.5;color:rgba(255,253,248,.8)}
-.support-jour .bouton{display:inline-flex;align-items:center;gap:8px;background:#FF97CA;color:#303030}
-.support-jour .bouton:hover{background:#FFB5DA}
-@media (max-width:720px){.support-jour{grid-template-columns:minmax(0,1fr);padding:24px 22px}}
-@media print{.support-jour{display:none}}
 /* finition-fin */
 </style>
 </head>
@@ -2360,7 +2350,6 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         sous ? el("p", { class: "intro", text: sous + "." }) : null,
         el("div", { class: "page-actions" }, [
           el("button", { type: "button", class: "bouton-clair", "data-cle": "pour-orange", onclick: function () { changerVue("orange"); } }, [el("span", { text: "Documents pour Orange" }), trait(ICONES.fleche, 14)]),
-          el("a", { class: "bouton-clair", href: lienSupport(), target: "_blank", rel: "noopener", "data-cle": "support-jour" }, [el("span", { text: "Support projeté" }), trait(ICONES.fleche, 14)]),
           compte.intervenant ? el("button", { type: "button", class: "bouton-clair", "data-cle": "ma-feuille-jour", onclick: function () { ouvrirRoute(compte.intervenant); } }, [el("span", { text: "Ma feuille de route" }), trait(ICONES.fleche, 14)]) : null,
           peutModifier ? boutonModeEdition() : null
         ])
@@ -3124,7 +3113,6 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         ]),
         el("p", { class: "legende", text: "Relisez avant d'envoyer : les titres et les noms viennent du plan, tels que l'équipe les a écrits." + (sansNom.length ? " Le nom complet de " + enumerer(sansNom) + " manque : il se renseigne dans Qui fait quoi." : "") })
       ]),
-      carteSupport(),
       papier
     ];
   }
@@ -3366,19 +3354,6 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function lendemain(iso) { var d = enDate(iso); d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10); }
   function lienQuestionnaire() {
     return String(P.site || (location.origin + location.pathname)).replace(/[?#].*$/, "").replace(/[^/]*$/, "") + "questionnaire/";
-  }
-  // Le support projeté le jour J, publié dans le dossier support/ du même site.
-  function lienSupport() {
-    return String(P.site || (location.origin + location.pathname)).replace(/[?#].*$/, "").replace(/[^/]*$/, "") + "support/";
-  }
-  function carteSupport() {
-    return el("section", { class: "support-jour", "aria-label": "Le support projeté le jour J" }, [
-      el("div", {}, [
-        el("h2", { text: "Le support projeté le jour J" }),
-        el("p", { text: "Le film d'ouverture, un écran par moment de la journée, et les questions et décisions écrites en direct devant Orange. Il se pilote au clavier ou à la télécommande, et le relevé se copie sur le dernier écran." })
-      ]),
-      el("a", { class: "bouton", href: lienSupport(), target: "_blank", rel: "noopener", "data-cle": "ouvrir-support" }, [el("span", { text: "Ouvrir le support" }), trait(ICONES.fleche, 14)])
-    ]);
   }
   function texteMail(lien) {
     var jusqu = jourIso(QUESTIONNAIRE && QUESTIONNAIRE.jusqu_au);
