@@ -2057,6 +2057,52 @@ body.palette-ouverte{overflow:hidden}
 .sc-plie[open] > summary::before{content:"\2212"}
 .sc-plie > summary:hover::before{background:var(--rose);border-color:var(--rose);color:var(--suie)}
 @media (prefers-reduced-motion:no-preference){.sc-plie[open] > .sc-textes{animation:deplie .28s var(--ease) both}}
+/* finition-debut */
+/* ---------- Finition LUSKŌ façon Apple, 29 novembre 2026 ----------
+   La charte ne change pas. On retire ce qui fait du bruit : une seule couleur pour les repères de section,
+   des surfaces calmes, une seule action forte par écran, des choix exclusifs en segments, des liens plus légers.
+   Aucun bouton ne change de place. */
+
+/* Repères de section : le carré fléché reste rose ; sa couleur n'alterne plus sans raison. */
+.section:nth-of-type(3n+2) > .titre h2::before,
+.section:nth-of-type(3n) > .titre h2::before{background-color:var(--rose)}
+.doc-partie:nth-of-type(3n+2) h3::before,
+.doc-partie:nth-of-type(3n) h3::before{background-color:#FF97CA}
+
+/* Accueil de l'espace : des cartes sur papier ; chaque couleur reste sur son repère et sur un filet en haut. */
+.carte-accueil{--teinte:var(--papier);border-color:var(--filet);border-top:3px solid var(--c)}
+.ca-compteur{background:var(--fond-2)}
+
+/* Ma journée : une seule action forte, l'appel suivant. Les appels de la liste gardent leur bouton, en clair. */
+li.contact .bouton.petit{background:var(--piste);color:var(--encre)}
+li.contact .bouton.petit:hover{background:var(--fort);color:var(--fort-texte)}
+
+/* Choix exclusifs (les miens ou l'équipe, l'interlocuteur, la température) : le sélecteur en segments
+   déjà utilisé dans l'espace projet, une piste claire et le choix en cours plein. */
+.segments.compacts{display:inline-flex;flex-wrap:wrap;align-self:flex-start;width:fit-content;max-width:100%;gap:2px;padding:3px;border-radius:21px;background:var(--piste)}
+:root[data-theme="dark"] .segments.compacts{background:var(--fond-2)}
+.segments.compacts .seg-btn{min-height:32px;border-color:transparent}
+.segments.compacts .seg-btn:not(.actif){background:transparent;color:var(--attenue)}
+.segments.compacts .seg-btn:not(.actif):hover{background:var(--survol);color:var(--encre)}
+/* Sur téléphone, le sélecteur prend toute la largeur en parts égales au lieu de passer à la ligne. */
+@media (max-width:520px){.segments.compacts{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;width:100%}.segments.compacts .seg-btn{justify-content:center;text-align:center;padding:6px 10px;line-height:1.25}}
+
+/* Sommaire de la journée : les rubriques se lisent comme des onglets, seule la rubrique en cours est pleine.
+   Les boutons d'action, au-dessus, gardent leur contour. */
+.sommaire-lien{border-color:transparent;background:transparent;color:var(--attenue)}
+.sommaire-lien:not(.actif):hover{border-color:transparent;background:var(--survol);color:var(--encre)}
+
+/* Liens d'action : un soulignement plus fin et plus clair, qui se fonce au survol. */
+.lien-action{text-decoration-thickness:1px;text-underline-offset:4px;text-decoration-color:color-mix(in srgb,currentColor 40%,transparent)}
+.lien-action:hover,.lien-action:focus-visible{text-decoration-color:currentColor}
+
+/* Sur papier, les pastilles d'échéance et les compteurs gardent un fond pour rester lisibles. */
+.ca-badge:not(.retard){background:var(--fond-2)}
+.ca-compteur .jauge{background:var(--filet)}
+
+/* Un bouton reste un bouton : pas de soulignement sur ceux qui sont des liens (Mail, par exemple). */
+a.bouton,a.bouton-clair{text-decoration:none}
+/* finition-fin */
 </style>
 </head>
 <body>
