@@ -1031,6 +1031,20 @@ li.contact .bouton.petit:hover{background:var(--fort);color:var(--fort-texte)}
 
 /* Un bouton reste un bouton : pas de soulignement sur ceux qui sont des liens (Mail, par exemple). */
 a.bouton,a.bouton-clair{text-decoration:none}
+/* La présentation du 26 janvier, en tête de l'accueil : un plan sombre, comme le support lui-même */
+.support-jour{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 40px;align-items:center;width:100%;padding:30px 34px;color:#FFFDF8;background:linear-gradient(90deg,rgba(30,30,30,.97) 0%,rgba(30,30,30,.9) 48%,rgba(30,30,30,.55) 100%),url("support/v/aube.jpg") center/cover no-repeat #262626;border:1px solid rgba(255,253,248,.12)}
+.support-jour h2{margin:0;color:#FFFDF8}
+.support-jour h2::after{content:"";display:block;width:120px;height:7px;margin-top:12px;background:#FF97CA;-webkit-mask:var(--vague) no-repeat left center/contain;mask:var(--vague) no-repeat left center/contain}
+.support-jour p{margin:12px 0 0;max-width:62ch;font-size:14.5px;line-height:1.5;color:rgba(255,253,248,.82)}
+.support-jour p.support-aide{margin-top:8px;font-size:13px;color:rgba(255,253,248,.6)}
+.support-jour .bouton{display:inline-flex;align-items:center;gap:8px;background:#FF97CA;color:#303030}
+.support-jour .bouton:hover{background:#FFB5DA}
+.support-jour .bouton[disabled]{opacity:.6;cursor:progress}
+.support-jour p.support-etat{margin-top:10px;font-size:13.5px;color:#FF97CA}
+.support-jour p.support-etat:empty{display:none}
+.support-jour p.support-etat a{color:#FF97CA}
+@media (max-width:720px){.support-jour{grid-template-columns:minmax(0,1fr);padding:24px 22px}}
+@media print{.support-jour{display:none}}
 /* finition-fin */
 </style>
 </head>
@@ -2163,7 +2177,63 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   /* ---------- Accueil ---------- */
 
   function vueAccueil() {
-    return [banniere(), ligneNouveautes(), el("div", { class: "cartes-accueil" }, [carteAttendu(), carteEquipe(), carteJournee(), carteSujets()])];
+    return [banniere(), carteSupport(), ligneNouveautes(), el("div", { class: "cartes-accueil" }, [carteAttendu(), carteEquipe(), carteJournee(), carteSujets()])];
+  }
+
+  /* La présentation du 26 janvier. Sur le site public, la page est chiffrée : sa clé n'est lisible
+     que par les membres connectés (règles d'accès de la base). Les médias sont à côté, dans support/. */
+  function racineSupport() {
+    return String(P.site || (location.origin + location.pathname)).replace(/[?#].*$/, "").replace(/[^/]*$/, "") + "support/";
+  }
+  function carteSupport() {
+    var etat = el("p", { class: "support-etat", role: "status" });
+    var bouton = el("button", { type: "button", class: "bouton", "data-cle": "ouvrir-support" }, [el("span", { text: "Voir la présentation" }), trait(ICONES.fleche, 14)]);
+    bouton.addEventListener("click", function () { ouvrirSupport(bouton, etat); });
+    return el("section", { class: "support-jour", "aria-labelledby": "titre-support" }, [
+      el("div", {}, [
+        el("h2", { id: "titre-support", text: "La présentation du 26 janvier" }),
+        el("p", { text: "Le support projeté le jour J : le film d'ouverture, le programme écran par écran, puis la clôture, où l'on écrit en direct devant Orange. À regarder avant la réunion de préparation du 8 janvier, pour en parler ensemble." }),
+        el("p", { class: "support-aide", text: "Elle s'ouvre dans un nouvel onglet. Flèche droite pour avancer, S pour le son." }),
+        etat
+      ]),
+      bouton
+    ]);
+  }
+  function ouvrirSupport(bouton, etat) {
+    var fen = null;
+    try { fen = window.open("", "_blank"); } catch (e) { fen = null; }
+    if (fen) {
+      try {
+        fen.document.title = "Présentation, visite d'Orange";
+        fen.document.body.style.cssText = "margin:0;height:100vh;display:grid;place-items:center;background:#1F1F1F;color:#FFFDF8;font:600 16px system-ui,sans-serif";
+        fen.document.body.textContent = "Ouverture de la présentation…";
+      } catch (e) { /* fenêtre sans accès : on la remplit plus tard */ }
+    }
+    bouton.disabled = true;
+    etat.textContent = "";
+    var racine = racineSupport(), espace = (window.ESPACE_CONFIG || {}).espace;
+    Promise.all([
+      fetch(racine + "support.bin", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error("fichier"); return r.arrayBuffer(); }),
+      window.claude.use("supabase").then(function (sb) {
+        if (!sb) throw new Error("base");
+        return sb.from("documents").select("data").eq("espace", espace).eq("collection", "reglages").eq("id", "support").maybeSingle();
+      })
+    ]).then(function (res) {
+      var chiffre = res[0], doc = res[1], cle = doc && !doc.error && doc.data && doc.data.data && doc.data.data.cle;
+      if (!cle) throw new Error("clé");
+      var octets = Uint8Array.from(atob(cle), function (c) { return c.charCodeAt(0); });
+      return crypto.subtle.importKey("raw", octets, "AES-GCM", false, ["decrypt"]).then(function (k) {
+        return crypto.subtle.decrypt({ name: "AES-GCM", iv: new Uint8Array(chiffre, 0, 12) }, k, new Uint8Array(chiffre, 12));
+      });
+    }).then(function (clair) {
+      var html = new TextDecoder().decode(clair).replace("<head>", "<head><script>window.RACINE_MEDIAS=" + JSON.stringify(racine) + ";<\/script>");
+      var url = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
+      if (fen && !fen.closed) fen.location.replace(url);
+      else etat.appendChild(el("a", { href: url, target: "_blank", rel: "noopener" }, [document.createTextNode("Le navigateur a bloqué le nouvel onglet : cliquez ici pour voir la présentation.")]));
+    }).catch(function () {
+      if (fen && !fen.closed) fen.close();
+      etat.textContent = "La présentation n'a pas pu s'ouvrir. Vérifiez la connexion, puis réessayez.";
+    }).then(function () { bouton.disabled = false; });
   }
 
   function banniere() {
